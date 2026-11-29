@@ -12,6 +12,7 @@ public enum WindowCommand: ActionStep {
     case arrange(ArrangeAction)
     case tidy
     case undoLayout
+    case pin(PinScope)
     case swap(WindowTarget, scope: WindowScope = .all)
 
     /// How Focus Window says there's nothing that way. A number says how many windows there are, so it has none here.
@@ -31,6 +32,7 @@ public enum WindowCommand: ActionStep {
         case .arrange: "arrange"
         case .tidy: "tidy"
         case .undoLayout: "undo"
+        case .pin: "pin"
         case .swap: "swap"
         }
     }

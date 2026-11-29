@@ -91,7 +91,7 @@ extension SelfTest {
         let builtIns = HelpContent(config: overriding).builtIns
         let listed = Set(builtIns.flatMap(\.rows).map(\.name))
         check("S-081 Help lists every built-in action, kind by kind, with a row for numbered windows and Spaces",
-              builtIns.count == 14 && BuiltInAction.entries().allSatisfy { listed.contains($0.name) }
+              builtIns.count == 15 && BuiltInAction.entries().allSatisfy { listed.contains($0.name) }
                   && builtIns.first { $0.title == "Focus Window" }?.rows.last?.title == "Window 1, 2, 3…"
                   && builtIns.first { $0.title == "Switch Space" }?.rows.last?.title == "Space 1, 2, 3…"
                   && builtIns.first { $0.title == "Send to Space" }?.rows.last?.title == "Space 1, 2, 3…"

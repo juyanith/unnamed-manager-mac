@@ -54,6 +54,8 @@ final class Launcher {
     }
     /// The list in the Guide, while one is up (S-092 to S-095).
     @ObservationIgnored lazy var lists = ListSession(windows: (runner.performer as? SystemPerformer)?.context.windows)
+    /// The window actions' controller, which keeps the pins (spec v25).
+    var windowControl: WindowControl? { (runner.performer as? SystemPerformer)?.context.windows }
     /// The windows Recent Windows lists and goes to. The self-test replaces it.
     var windows: WindowControl? {
         get { lists.windows }

@@ -99,13 +99,14 @@ Use a built-in name as the binding's `action` value without defining it in `acti
 | Resize | `window-resize-grow`, `window-resize-shrink` |
 | Arrange | `window-arrange`, `window-arrange-2` through `window-arrange-8`, `window-arrange-all` |
 | Tidy, or undo the last layout | `window-tidy`, `window-undo` |
+| Pin to its Space, its place, or both | `window-pin`, `window-pin-space`, `window-pin-position`, `window-pin-both` |
 | Focus a window | `window-focus-` plus `left`, `right`, `up`, `down`, `next`, `previous`, `first`, `last`, `recent`, or a window number |
 | Swap windows | `window-swap-` plus `left`, `right`, `up`, `down`, `next`, `previous`, `first`, `last`, `recent`, or a window number |
 | Switch Space | `space-switch-left`, `space-switch-right`, `space-switch-<number>` |
 | Send a window to another Space | `space-send-left`, `space-send-right`, `space-send-<number>` |
 | Send a window and follow it | `space-follow-left`, `space-follow-right`, `space-follow-<number>` |
 
-Window and Space numbers start at `1` and use no leading zeros. `window-arrange` is shorthand for `window-arrange-2`.
+Window and Space numbers start at `1` and use no leading zeros. `window-arrange` is shorthand for `window-arrange-2`, and `window-pin` for `window-pin-both`.
 
 ## Development
 

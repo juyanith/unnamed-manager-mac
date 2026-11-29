@@ -27,6 +27,7 @@ extension WindowControl {
         guard let app = system.frontApp(), let window = system.focusedWindow(of: app), let frame = system.frame(of: window) else {
             throw PlanError("No window to send.", alerts: true)
         }
+        try checkNotPinned(window, .space)
         history.record(window)
         let place = system.desktop(of: window)
         switch SpaceSend.pick(target, from: place, appName: app.name) {

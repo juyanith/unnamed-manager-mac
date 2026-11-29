@@ -57,6 +57,11 @@ One name per idea. Use these words in the UI, the docs, the log and VoiceOver la
 | Step | One of the equal parts a display's usable area is cut into, across and down. Cells and tidied edges land on steps (spec v24). | grid unit, snap point |
 | Smallest Cell | The smallest cell Arrange Windows makes, in steps across and down. It sets the most columns and rows (spec v24). | maximum columns, minimum size |
 | Floating window | A window Tidy Windows leaves exactly where it is: one in front across a cut, or one its area would make much smaller or bigger (spec v24). | ignored window, excluded |
+| Pin Window | The `window.pin` action (spec v25): keep a window on its Space, in its place, or both, so this app's actions don't move it. Press again to unpin. | lock, stick, freeze, anchor |
+| Pinned window | A window with a pin. Send and Follow to Space, and actions that move it, fail for it. | locked, sticky, fixed |
+| Edge strip | The part of a display a pinned window covering a whole side takes, so Tidy Windows and Arrange Windows lay out the rest (spec v25). | reserved area, sidebar, dock |
+| Border | The ring around the focused window, or a pinned one, in its own color (spec v25). | outline, frame, highlight, glow |
+| Dimming | The faint dark layer behind the focused window, on every display (spec v25). | fade, shade, overlay, focus mode |
 | Fill | Fill the screen without the menu bar and Dock, less the gap. With Press Again to Restore, pressing it again puts the window back. Called Maximize before spec v7. | maximize, zoom, full screen |
 | Focus Window | Bring the nearest window you can see in a direction to the front, the Next Window or Previous Window, or the Window Used Before. | switch, activate, cycle |
 | Built-in action | An action every config has without defining it, such as `window-place-left-half` or `window-focus-left`. A binding names it as it names any action. | preset action, default action, standard command |

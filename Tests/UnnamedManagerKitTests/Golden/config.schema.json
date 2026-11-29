@@ -563,6 +563,28 @@
         {
           "additionalProperties" : false,
           "properties" : {
+            "pin" : {
+              "description" : "What to pin: the window's Space or desktop, its place, or both (default). Run again on a window with every part pinned, it unpins them.",
+              "enum" : [
+                "space",
+                "position",
+                "both"
+              ]
+            },
+            "type" : {
+              "enum" : [
+                "window.pin"
+              ]
+            }
+          },
+          "required" : [
+            "type"
+          ],
+          "type" : "object"
+        },
+        {
+          "additionalProperties" : false,
+          "properties" : {
             "scope" : {
               "description" : "all (default): windows on every display. display: only the focused window's display.",
               "enum" : [
@@ -1282,6 +1304,28 @@
         {
           "additionalProperties" : false,
           "properties" : {
+            "pin" : {
+              "description" : "What to pin: the window's Space or desktop, its place, or both (default). Run again on a window with every part pinned, it unpins them.",
+              "enum" : [
+                "space",
+                "position",
+                "both"
+              ]
+            },
+            "type" : {
+              "enum" : [
+                "window.pin"
+              ]
+            }
+          },
+          "required" : [
+            "type"
+          ],
+          "type" : "object"
+        },
+        {
+          "additionalProperties" : false,
+          "properties" : {
             "scope" : {
               "description" : "all (default): windows on every display. display: only the focused window's display.",
               "enum" : [
@@ -1614,6 +1658,10 @@
                 "description" : "false: Arrange Windows never counts or moves this app's windows. Default true.",
                 "type" : "boolean"
               },
+              "border" : {
+                "description" : "false: this app's windows never get a border, focused or pinned. Default true.",
+                "type" : "boolean"
+              },
               "focus" : {
                 "description" : "false: Focus Window never picks this app's windows. Default true.",
                 "type" : "boolean"
@@ -1641,6 +1689,39 @@
           },
           "description" : "Rules for each app's windows, keyed by app id. Mac: bundle ids. Windows: an exe (ends in .exe) or an AppUserModelID. An app that isn't listed takes part in every window action.",
           "type" : "object"
+        },
+        "border" : {
+          "additionalProperties" : false,
+          "description" : "Rings around the focused window and pinned ones, kept directly below each window. Off unless width is above 0.",
+          "properties" : {
+            "focused" : {
+              "description" : "The focused window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default: the platform's accent color.",
+              "pattern" : "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              "type" : "string"
+            },
+            "pinned" : {
+              "description" : "A pinned window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default #FF9500.",
+              "pattern" : "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              "type" : "string"
+            },
+            "radius" : {
+              "description" : "The corner radius the ring assumes windows have. Default 16.",
+              "minimum" : 0,
+              "type" : "number"
+            },
+            "width" : {
+              "description" : "Points the ring reaches past the window's edges. 0 (default) turns borders off; 4 is a good start.",
+              "minimum" : 0,
+              "type" : "number"
+            }
+          },
+          "type" : "object"
+        },
+        "dim" : {
+          "description" : "How dark the layer behind the focused window is, from 0 (default, off) to 1. 0.1 is a good start.",
+          "maximum" : 1,
+          "minimum" : 0,
+          "type" : "number"
         },
         "displays" : {
           "additionalProperties" : {

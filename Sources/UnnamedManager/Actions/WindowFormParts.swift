@@ -48,6 +48,16 @@ extension ArrangeCount {
     }
 }
 
+extension PinScope {
+    var displayName: String {
+        switch self {
+        case .space: "Space"
+        case .position: "Place"
+        case .both: "Space and Place"
+        }
+    }
+}
+
 extension ResizeStep {
     var displayName: String {
         switch self {
@@ -70,6 +80,7 @@ extension Config.Action {
         case let swap as SwapAction: swap.target.displayName
         case let space as SpaceSwitchAction: space.target.displayName
         case let send as SpaceSendAction: send.target.displayName
+        case let pin as PinAction: pin.pin.displayName
         default: nil
         }
     }

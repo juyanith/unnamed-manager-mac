@@ -166,3 +166,101 @@ struct AppSizeButton: View {
         })
     }
 }
+
+/// Borders and dimming on the Windows tab (spec v25): a ring around the
+/// focused window and pinned ones, and a faint dimming behind the focused
+/// window. Both are off until turned on here.
+struct BordersSection: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.undoManager) private var undo
+
+    private var windows: Config.Windows { model.editor.draft.config.windows }
+
+    var body: some View {
+        let border = windows.border
+        Section {
+            Toggle("Show Borders", isOn: Binding(get: { border.isOn }, set: { on in
+                edit(on ? "Show Borders" : "Hide Borders") { $0.width = on ? Config.Windows.Border.startWidth : 0 }
+            }))
+            Group {
+                LabeledContent("Border Width") {
+                    PointsField(value: value(\.width, "Change Border Width"), range: 1...20, step: 1, accessibilityLabel: "Border width, points")
+                }
+                LabeledContent("Corner Radius") {
+                    PointsField(value: value(\.radius, "Change Corner Radius"), range: 0...40, step: 1, accessibilityLabel: "Corner radius, points")
+                }
+                LabeledContent("Focused Window") {
+                    HStack(spacing: Space.sm) {
+                        if border.focused != nil {
+                            Button("Use Accent Color") { edit("Use Accent Color") { $0.focused = nil } }
+                                .buttonStyle(.borderless)
+                        }
+                        ColorPicker("Focused window color", selection: color(\.focused, fallback: nil, "Change Focused Border Color"))
+                            .labelsHidden()
+                    }
+                }
+                LabeledContent("Pinned Window") {
+                    ColorPicker("Pinned window color", selection: color(\.pinned, fallback: Config.Windows.Border.standardPinned, "Change Pinned Border Color"))
+                        .labelsHidden()
+                }
+            }
+            .disabled(!border.isOn)
+
+            Toggle("Dim Behind the Focused Window", isOn: Binding(get: { windows.dim > 0 }, set: { on in
+                model.editor.edit(on ? "Dim Behind" : "Stop Dimming", undo: undo) { $0.config.windows.dim = on ? Config.Windows.startDim : 0 }
+            }))
+            LabeledContent("Dimming") {
+                HStack(spacing: Space.sm) {
+                    Slider(value: Binding(get: { min(max(windows.dim, 0.05), 0.5) }, set: { value in
+                        let value = (value * 20).rounded() / 20
+                        guard value != windows.dim else { return }
+                        model.editor.edit("Change Dimming", undo: undo) { $0.config.windows.dim = value }
+                    }), in: 0.05...0.5, step: 0.05)
+                    .accessibilityLabel("Dimming")
+                    Text(windows.dim.formatted(.percent.precision(.fractionLength(0))))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .frame(width: Layout.keyColumnWidth / 2, alignment: .trailing)
+                }
+            }
+            .disabled(windows.dim <= 0)
+        } header: {
+            Text("Borders and Dimming")
+        } footer: {
+            Text("A border rings the focused window in the accent color, and each pinned window in its own color. It sits just behind the window, so windows in front cover it, and it hides while a window moves. Set the corner radius close to your windows' corners. Dimming darkens everything behind the focused window a little; keep it low, so you can still read the others. Uncheck Border under Apps to leave an app's windows without one.")
+        }
+    }
+
+    private func edit(_ name: String, _ change: @escaping (inout Config.Windows.Border) -> Void) {
+        model.editor.edit(name, undo: undo) { change(&$0.config.windows.border) }
+    }
+
+    private func value(_ key: WritableKeyPath<Config.Windows.Border, Double>, _ name: String) -> Binding<Double> {
+        Binding(get: { windows.border[keyPath: key] }, set: { value in
+            guard windows.border[keyPath: key] != value else { return }
+            edit(name) { $0[keyPath: key] = value }
+        })
+    }
+
+    /// A border color as the color picker shows it. A color left out shows
+    /// its default: the accent color, or `fallback`.
+    private func color(_ key: WritableKeyPath<Config.Windows.Border, String?>, fallback: String?, _ name: String) -> Binding<Color> {
+        Binding(get: {
+            let hex = windows.border[keyPath: key] ?? fallback
+            guard let parts = hex.flatMap(Config.Windows.Border.components) else { return .accentColor }
+            return Color(.sRGB, red: parts[0], green: parts[1], blue: parts[2], opacity: parts[3])
+        }, set: { color in
+            let hex = Self.hex(color)
+            guard windows.border[keyPath: key] != hex else { return }
+            edit(name) { $0[keyPath: key] = hex }
+        })
+    }
+
+    /// "#RRGGBB", or "#RRGGBBAA" when it isn't solid.
+    static func hex(_ color: Color) -> String {
+        let ns = NSColor(color).usingColorSpace(.sRGB) ?? .black
+        let parts = [ns.redComponent, ns.greenComponent, ns.blueComponent].map { Int(($0 * 255).rounded()) }
+        let alpha = Int((ns.alphaComponent * 255).rounded())
+        return "#" + (parts + (alpha < 255 ? [alpha] : [])).map { String(format: "%02X", min(max($0, 0), 255)) }.joined()
+    }
+}

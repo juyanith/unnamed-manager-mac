@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "windows": { "apps": { "com.apple.FinalCut": { "focus": true, "swap": true, "arrange": true, "quit": true, "border": false }, "com.apple.Safari": { "focus": true, "swap": true, "arrange": true, "quit": true } }, "border": { "width": 4, "focused": "#0a84ffcc", "pinned": "#FF9500" }, "dim": 0.1 },
+  "entries": [
+    { "keys": "Meh+W", "title": "Windows" },
+    { "keys": "Meh+W P", "title": "Pin", "action": "window-pin" },
+    { "keys": "Meh+W S", "title": "Pin to Space", "action": "window-pin-space" },
+    { "keys": "Meh+W O", "title": "Pin in Place", "action": "window-pin-position" },
+    { "keys": "Meh+W B", "title": "Pin Both", "action": "window-pin-both" },
+    { "keys": "Meh+W 1", "title": "Pin, defined", "action": "pin" },
+    { "keys": "Meh+W 2", "title": "Pin to Space, defined", "action": "pin-space" },
+    { "keys": "Meh+W 3", "title": "Pin in Place, defined", "action": "pin-position" }
+  ],
+  "actions": {
+    "pin": { "type": "window.pin" },
+    "pin-space": { "type": "window.pin", "pin": "space" },
+    "pin-position": { "type": "window.pin", "pin": "position" }
+  }
+}

@@ -170,7 +170,7 @@ enum Snapshot {
         ] + [
             // S-070: each window action's form.
             "left-half", "move-center", "wider", "half-size", "focus-right", "focus-next", "focus-recent",
-            "window-fill", "arrange", "swap-2", "space-right", "space-1", "send-3", "follow-2",
+            "window-fill", "arrange", "swap-2", "space-right", "space-1", "send-3", "follow-2", "pin-place",
         ].map { action("actions-window-\($0)", $0) } + [
             // S-081: the Built-In Actions section, with Place Window open.
             Page(selector: "help", name: "help-builtin", wait: 1.2, show: { model, _ in
@@ -183,6 +183,18 @@ enum Snapshot {
                 model.showHelp()
                 return help
             },
+            // S-103: the Borders and Dimming section, below the Displays section.
+            Page(selector: "windows-borders", name: "windows-borders", wait: 1, show: { model, _ in
+                model.tab = .windows
+                try? await Task.sleep(for: .seconds(0.3))
+                let settings = SelfTest.window(WindowID.settings)
+                if let scroll = settings?.contentView.flatMap(Self.scrollView), let document = scroll.documentView {
+                    let offset: CGFloat = 520
+                    document.scroll(NSPoint(x: 0, y: document.isFlipped ? offset : document.bounds.maxY - offset - scroll.contentView.bounds.height))
+                    try? await Task.sleep(for: .seconds(0.3))
+                }
+                return settings
+            }),
             // S-101: an app's smallest size, in its popover on the Windows tab.
             Page(selector: "windows-size", name: "windows-size", wait: 1, show: { model, _ in
                 model.tab = .windows

@@ -37,6 +37,8 @@ struct SettingsForm: View {
 
                 DisplaysSection()
 
+                BordersSection()
+
                 Section {
                     LabeledContent("Smallest Visible Part") {
                         PointsField(value: windowDistance(\.minVisible, "Change Smallest Visible Part"), range: 0...200, step: 5,
@@ -89,6 +91,8 @@ struct SettingsForm: View {
                             VStack(alignment: .leading) {
                                 Text(AppIcon.name(bundleId))
                                 Text(bundleId).font(.caption).foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
                             }
                             Spacer()
                             ForEach(Self.rules, id: \.name) { rule in
@@ -115,7 +119,7 @@ struct SettingsForm: View {
                 } header: {
                     Text("Apps")
                 } footer: {
-                    Text("Uncheck what an app's windows stay out of. Focus: Focus Window never picks them, Window Used Before too. Swap: Swap Window never moves them. Arrange: Arrange Windows never counts or moves them. Their windows still hide the ones behind them. Quit: Quit on Close never quits the app. Smallest Size: Arrange Windows and Tidy Windows give its windows at least this much room.")
+                    Text("Uncheck what an app's windows stay out of. Focus: Focus Window never picks them, Window Used Before too. Swap: Swap Window never moves them. Arrange: Arrange Windows never counts or moves them. Their windows still hide the ones behind them. Quit: Quit on Close never quits the app. Border: its windows never get a border. Smallest Size: Arrange Windows and Tidy Windows give its windows at least this much room.")
                 }
 
                 Section {
@@ -259,6 +263,7 @@ struct SettingsForm: View {
         ("Swap", \.swap, "Swap Window moves {app}'s windows"),
         ("Arrange", \.arrange, "Arrange Windows moves {app}'s windows"),
         ("Quit", \.quit, "Quit on Close quits {app}"),
+        ("Border", \.border, "{app}'s windows get a border"),
     ]
 
     private func editApps(_ change: (inout [String: Config.Windows.AppRules]) -> Void) {

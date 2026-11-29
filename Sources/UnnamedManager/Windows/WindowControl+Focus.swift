@@ -126,6 +126,7 @@ extension WindowControl {
             guard let other = recent(scope, around: frame, focused: window, rule: \.swap, anySpace: false) else {
                 throw PlanError(FocusDirection.recent.failure, alerts: true)
             }
+            try checkNotPinned(other.ref, .position)
             put(window, in: other.frame)
             put(other.ref, in: frame)
             return
@@ -139,6 +140,7 @@ extension WindowControl {
             break
         case let .window(index):
             let other = windows[index].info
+            try checkNotPinned(other.ref, .position)
             put(window, in: other.frame)
             put(other.ref, in: frame)
         }

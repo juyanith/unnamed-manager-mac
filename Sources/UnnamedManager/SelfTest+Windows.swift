@@ -121,6 +121,7 @@ extension SelfTest {
         await recentChecks()
         await arrangeChecks()
         await tidyChecks()
+        await pinChecks()
 
         fake.canControlWindows = false
         do throws(PlanError) {
@@ -136,7 +137,7 @@ extension SelfTest {
     /// saved as the spec writes it, then undone.
     static func windowEditingChecks(_ model: AppModel) async {
         let names = Config.Action.types(allowsContextAware: true).map { Config.Action.empty(of: $0).displayName }
-        let window = ["Arrange Windows", "Fill", "Focus Window", "Minimize", "Move Window", "Place Window", "Resize Window", "Swap Window", "Switch Space", "Tidy Windows", "Undo Layout"]
+        let window = ["Arrange Windows", "Fill", "Focus Window", "Minimize", "Move Window", "Pin Window", "Place Window", "Resize Window", "Swap Window", "Switch Space", "Tidy Windows", "Undo Layout"]
         check("S-070 the Type picker lists the window actions with the others, alphabetically",
               Set(window).isSubset(of: names) && names == names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }, "\(names)")
         check("S-074 the Type picker offers Fill once, and not under its old name",
@@ -198,6 +199,27 @@ extension SelfTest {
         undo.endUndoGrouping()
         check("S-101 an app's smallest width from Settings is saved with its rules, and undoes",
               file().contains(#""minWidth": 1000"#) && { undo.undo(); return !file().contains("minWidth") }(), file())
+        undo.beginUndoGrouping()
+        editor.edit("Show Borders", undo: undo) { $0.config.windows.border.width = Config.Windows.Border.startWidth }
+        undo.endUndoGrouping()
+        check("S-103 Show Borders saves a width of 4 and nothing else of the border, and undoes",
+              file().contains(#""border": { "width": 4 }"#) && { undo.undo(); return !file().contains(#""border": {"#) }(), file())
+        undo.beginUndoGrouping()
+        editor.edit("Change Pinned Border Color", undo: undo) { $0.config.windows.border.pinned = BordersSection.hex(.init(.sRGB, red: 1, green: 0, blue: 0, opacity: 0.5)) }
+        undo.endUndoGrouping()
+        check("S-103 a border color from the color picker is saved as hex, with opacity when it isn't solid, and undoes",
+              file().contains(##""pinned": "#FF000080""##) && { undo.undo(); return !file().contains("pinned") }(), file())
+        undo.beginUndoGrouping()
+        editor.edit("Dim Behind", undo: undo) { $0.config.windows.dim = Config.Windows.startDim }
+        undo.endUndoGrouping()
+        check("S-103 Dim Behind the Focused Window saves 0.1, and undoes",
+              file().contains(#""dim": 0.1"#) && { undo.undo(); return !file().contains(#""dim""#) }(), file())
+        undo.beginUndoGrouping()
+        editor.edit("Change App Rules", undo: undo) { $0.config.windows.apps["com.apple.Safari", default: .init()].border = false }
+        undo.endUndoGrouping()
+        check("S-103 an app's Border unchecked is saved as border false with its rules, and undoes",
+              file().contains(#""com.apple.Safari": { "focus": true, "swap": true, "arrange": true, "quit": true, "border": false }"#)
+                  && { undo.undo(); return !file().contains(#""border": false"#) }(), file())
         undo.beginUndoGrouping()
         editor.edit("Change Smallest Visible Part", undo: undo) { $0.config.windows.minVisible = 40 }
         undo.endUndoGrouping()

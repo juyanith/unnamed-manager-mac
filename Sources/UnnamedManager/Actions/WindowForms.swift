@@ -31,6 +31,18 @@ extension UndoLayoutAction: EditableAction {
     }
 }
 
+extension PinAction: EditableAction {
+    @MainActor static func form(_ value: Binding<PinAction>) -> some View {
+        Section {
+            Picker("Pin To", selection: value.pin) {
+                ForEach(PinScope.allCases, id: \.self) { Text($0.displayName).tag($0) }
+            }
+        } footer: {
+            Text("Pins the window in front, or unpins it when it's already pinned. A window pinned to its Space can't be sent to another one. A window pinned in place isn't moved by Tidy Windows, Arrange Windows or other window actions; when it covers a side of the display, they lay out the rest. Pins last until the window closes.")
+        }
+    }
+}
+
 extension FillAction: EditableAction {
     @MainActor static func form(_ value: Binding<FillAction>) -> some View {
         Section {
