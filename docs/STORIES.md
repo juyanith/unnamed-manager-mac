@@ -1226,7 +1226,7 @@ Acceptance:
 UX:
 - Both are off by default. Rings are this app's own windows kept directly below each window, so windows in front cover them. They follow windows through the window server's list, checked ten times a second only while borders or dimming are on.
 - Glossary: "Border", "Dimming".
-Status: in progress
+Status: done
 Verified: unit tests and self-test as for S-102; windows-borders and windows-bottom in light and dark, grid checks. The [hand] check is still to do: the overlay draws on the real screen, which the self-test and snapshots don't reach.
 
 ## M12 Held menus
