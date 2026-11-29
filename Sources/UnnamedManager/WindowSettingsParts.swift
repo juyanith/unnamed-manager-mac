@@ -189,6 +189,13 @@ struct BordersSection: View {
                 LabeledContent("Corner Radius") {
                     PointsField(value: value(\.radius, "Change Corner Radius"), range: 0...40, step: 1, accessibilityLabel: "Corner radius, points")
                 }
+                Picker("Place", selection: Binding(get: { border.place }, set: { place in
+                    guard place != border.place else { return }
+                    edit("Change Border Place") { $0.place = place }
+                })) {
+                    Text("Below the Window").tag("below")
+                    Text("Above the Window").tag("above")
+                }
                 LabeledContent("Focused Window") {
                     HStack(spacing: Space.sm) {
                         if border.focused != nil {
@@ -227,7 +234,7 @@ struct BordersSection: View {
         } header: {
             Text("Borders and Dimming")
         } footer: {
-            Text("A border rings the focused window in the accent color, and each pinned window in its own color. It sits just behind the window, so windows in front cover it, and it hides while a window moves. Set the corner radius close to your windows' corners. Dimming darkens everything behind the focused window a little; keep it low, so you can still read the others. Uncheck Border under Apps to leave an app's windows without one.")
+            Text("A border rings the focused window in the accent color, and each pinned window in its own color. It sits right next to its window, so windows in front cover it, and it hides while a window moves. Below the window, a corner radius that's a little off only thickens the corners, but the window's shadow darkens the bottom edge. Above the window, the border is one even color, so set the corner radius a little larger than your windows' corners. Dimming darkens everything behind the focused window a little; keep it low, so you can still read the others. Uncheck Border under Apps to leave an app's windows without one.")
         }
     }
 

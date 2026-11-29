@@ -1692,7 +1692,7 @@
         },
         "border" : {
           "additionalProperties" : false,
-          "description" : "Rings around the focused window and pinned ones, kept directly below each window. Off unless width is above 0.",
+          "description" : "Rings around the focused window and pinned ones, kept directly below or above each window. Off unless width is above 0.",
           "properties" : {
             "focused" : {
               "description" : "The focused window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default: the platform's accent color.",
@@ -1702,6 +1702,14 @@
             "pinned" : {
               "description" : "A pinned window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default #FF9500.",
               "pattern" : "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$",
+              "type" : "string"
+            },
+            "place" : {
+              "description" : "Where each ring sits: below (default) or above its window. Above draws over the window's shadow, so the ring is one even color.",
+              "enum" : [
+                "below",
+                "above"
+              ],
               "type" : "string"
             },
             "radius" : {

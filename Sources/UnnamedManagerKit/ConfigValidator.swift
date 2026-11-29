@@ -205,6 +205,9 @@ public enum ConfigValidator {
                 error(.badColor, "The border color “\(value)” for \(name) isn't a hex color. Use # and six or eight hex digits, such as \"#FF9500\".")
             }
         }
+        if !Config.Windows.Border.places.contains(border.place) {
+            error(.badBorderValue, "The border place “\(border.place)” isn't one this app knows. Use below or above.")
+        }
         if !Config.Windows.dimRange.contains(config.windows.dim) {
             error(.badDim, "windows.dim must be from 0 to 1.")
         }

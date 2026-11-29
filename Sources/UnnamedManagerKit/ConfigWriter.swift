@@ -62,6 +62,7 @@ public enum ConfigWriter {
                 if border.radius != standard.border.radius { each.number("radius", border.radius) }
                 if let value = border.focused { each.string("focused", value) }
                 if let value = border.pinned { each.string("pinned", value) }
+                if border.place != standard.border.place { each.string("place", border.place) }
                 fields.object("border", each)
             }
             if config.windows.dim != standard.dim { fields.number("dim", config.windows.dim) }

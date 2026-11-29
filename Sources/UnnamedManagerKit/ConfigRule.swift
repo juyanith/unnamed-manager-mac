@@ -45,6 +45,7 @@ public enum ConfigRule: String, Sendable, CaseIterable {
     case badWindowValue = "bad-window-value"
     case badColor = "bad-color"
     case badDim = "bad-dim"
+    case badBorderValue = "bad-border-value"
     case unsupportedAction = "unsupported-action"
     // Warnings
     case unusedAction = "unused-action"

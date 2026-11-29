@@ -1227,6 +1227,20 @@ UX:
 - Both are off by default. Rings are this app's own windows kept directly below each window, so windows in front cover them. They follow windows through the window server's list, checked ten times a second only while borders or dimming are on.
 - Glossary: "Border", "Dimming".
 Status: done
+
+### S-104 Choose whether a border sits below or above its window
+As the user, I choose whether each ring sits below its window, where a corner radius that's a little off only thickens the corners, or above it, where the window's shadow can't darken its bottom edge.
+Screens: settings
+Depends: S-103, spec v26
+Acceptance:
+- [unit] `windows.border.place` reads and writes, `below` left out; another value is `bad-border-value`.
+- [self] Place set to Above the Window saves `"place": "above"` and nothing else of the border, and undoes.
+- [snap] Borders and Dimming has a Place picker, Below the Window or Above the Window, after Corner Radius.
+- [hand] Above, the ring is one even color all round and windows in front still cover it; the dimming stays below the window.
+UX:
+- Below stays the default. Above draws over the window's shadow, so a radius a little larger than the window's looks best.
+- Glossary: "Border".
+Status: in progress
 Verified: unit tests and self-test as for S-102; windows-borders and windows-bottom in light and dark, grid checks. The [hand] check is still to do: the overlay draws on the real screen, which the self-test and snapshots don't reach.
 
 ## M12 Held menus

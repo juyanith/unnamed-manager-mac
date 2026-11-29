@@ -105,12 +105,13 @@ public enum ConfigSchema {
                         ],
                         "border": [
                             "type": "object", "additionalProperties": false,
-                            "description": "Rings around the focused window and pinned ones, kept directly below each window. Off unless width is above 0.",
+                            "description": "Rings around the focused window and pinned ones, kept directly below or above each window. Off unless width is above 0.",
                             "properties": [
                                 "width": ["type": "number", "minimum": 0, "description": "Points the ring reaches past the window's edges. 0 (default) turns borders off; 4 is a good start."],
                                 "radius": ["type": "number", "minimum": 0, "description": "The corner radius the ring assumes windows have. Default 16."],
                                 "focused": color("The focused window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default: the platform's accent color."),
                                 "pinned": color("A pinned window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default #FF9500."),
+                                "place": ["type": "string", "enum": ["below", "above"], "description": "Where each ring sits: below (default) or above its window. Above draws over the window's shadow, so the ring is one even color."],
                             ],
                         ],
                         "dim": ["type": "number", "minimum": 0, "maximum": 1, "description": "How dark the layer behind the focused window is, from 0 (default, off) to 1. 0.1 is a good start."],
