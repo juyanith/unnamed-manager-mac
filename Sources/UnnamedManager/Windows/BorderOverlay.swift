@@ -59,10 +59,13 @@ final class BorderOverlay {
     private func update() {
         let settings = settings(), border = settings.border
         guard border.isOn || settings.dim > 0 else { hideAll(); return }
-        let me = ProcessInfo.processInfo.processIdentifier
         let list = Self.windowList()
         let front = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let focused = list.first { $0.pid == front && $0.pid != me && $0.layer == 0 && $0.frame.width > 40 && $0.frame.height > 40 }
+        // This app's own windows, like Settings, get a ring too; only the rings and dimming don't.
+        let overlay = Set(([focusRing] + pinRings + dimmers).map(\.windowNumber))
+        let focused = list.first {
+            $0.pid == front && $0.layer == 0 && !overlay.contains(Int($0.id)) && $0.frame.width > 40 && $0.frame.height > 40
+        }
         let pinnedIDs = pinned()
 
         var below = focused.map { Int($0.id) }
