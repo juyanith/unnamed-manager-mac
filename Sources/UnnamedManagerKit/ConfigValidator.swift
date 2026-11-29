@@ -195,6 +195,19 @@ public enum ConfigValidator {
         for (app, rules) in config.windows.apps.sorted(by: { $0.key < $1.key }) where rules.minWidth < 0 || rules.minHeight < 0 {
             error(.negativeWindowDistance, "The smallest size for \(app) in windows.apps can't be negative.", app)
         }
+        // Borders and dimming (spec v25).
+        let border = config.windows.border
+        for (name, value) in [("width", border.width), ("radius", border.radius)] where value < 0 {
+            error(.negativeWindowDistance, "The border's \(name) can't be negative.")
+        }
+        for (name, value) in [("focused", border.focused), ("pinned", border.pinned)] {
+            if let value, Config.Windows.Border.components(value) == nil {
+                error(.badColor, "The border color “\(value)” for \(name) isn't a hex color. Use # and six or eight hex digits, such as \"#FF9500\".")
+            }
+        }
+        if !Config.Windows.dimRange.contains(config.windows.dim) {
+            error(.badDim, "windows.dim must be from 0 to 1.")
+        }
 
         // Entries: parse, find duplicates.
         var parsed: [(entry: Config.Entry, path: KeySequence)] = []

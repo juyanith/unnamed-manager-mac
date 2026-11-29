@@ -63,6 +63,8 @@ final class AppModel {
     /// Quits apps whose last window closed (S-086). Never in snapshots or
     /// the self-test, whose configs mustn't quit the apps you're using.
     @ObservationIgnored private var quitOnClose: QuitOnCloseWatcher?
+    /// Borders and dimming (spec v25).
+    @ObservationIgnored private var borders: BorderOverlay?
     /// The Spaces settings the Windows tab suggests (S-087).
     let spaces: SpacesSettingsStore
     /// The selected action and context on their pages.
@@ -93,6 +95,9 @@ final class AppModel {
         spaces = SpacesSettingsStore(isTest: SelfTest.requested || isSnapshot)
         editor.onRecordingChange = { [launcher] in launcher.setRecording($0) }
         if !SelfTest.requested && !isSnapshot {
+            // Borders and dimming (spec v25), around the windows the launcher's window actions pin.
+            borders = BorderOverlay(settings: { [store] in store.loaded?.config.windows ?? Config.Windows() },
+                                    pinned: { [launcher] in launcher.windowControl?.pinnedWindowIDs() ?? [] })
             // Through the launcher's window actions, which keep the focus history.
             quitOnClose = QuitOnCloseWatcher(store: store) { [launcher] in
                 let runner = launcher.runner

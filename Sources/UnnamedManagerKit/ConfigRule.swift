@@ -43,6 +43,8 @@ public enum ConfigRule: String, Sendable, CaseIterable {
     case conflictingFields = "conflicting-fields"
     case badFraction = "bad-fraction"
     case badWindowValue = "bad-window-value"
+    case badColor = "bad-color"
+    case badDim = "bad-dim"
     case unsupportedAction = "unsupported-action"
     // Warnings
     case unusedAction = "unused-action"

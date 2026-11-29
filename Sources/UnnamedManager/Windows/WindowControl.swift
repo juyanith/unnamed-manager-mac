@@ -9,6 +9,8 @@ final class WindowControl {
     var history = FocusHistory<WindowRef>()
     /// What Undo Layout puts back, by display frame (spec v24).
     var undo: [String: LayoutUndo] = [:]
+    /// Pinned windows, in the order they were pinned (spec v25). Kept in memory only.
+    var pins: [Pin] = []
 
     /// The window settings: the gap (spec v3, v7) and Arrange Windows' limits (spec v8), read when an action runs.
     let settings: () -> Config.Windows
@@ -45,11 +47,20 @@ final class WindowControl {
         default:
             break
         }
+        if case let .pin(scope) = command {
+            guard let window = focused, system.frame(of: window) != nil else {
+                throw PlanError("\(app?.name ?? "No app") has no window to pin.")
+            }
+            togglePin(window, scope)
+            return
+        }
         guard let app else { throw PlanError("No app is in front.") }
         guard let window = focused, let frame = system.frame(of: window) else {
             throw PlanError("\(app.name) has no window to \(command.verb).")
         }
         guard let screen = WindowGeometry.screen(for: frame, among: system.screens()) else { return }
+        // A window pinned in place doesn't move or resize; it can still be minimized (spec v25).
+        if command.movesWindow { try checkNotPinned(window, .position) }
         switch command {
         case let .fill(toggle):
             switch filled.step(for: window, frame: frame, area: WindowGeometry.withGap(screen.usable, in: screen.usable, gap: gap), toggle: toggle) {
@@ -82,7 +93,7 @@ final class WindowControl {
             // Swap Window never moves a left-out app's window, the focused one included (spec v15).
             try checkSwaps(window, app: app)
             try swap(window, at: frame, with: target, scope: scope)
-        case .focus, .arrange, .tidy, .undoLayout:
+        case .focus, .arrange, .tidy, .undoLayout, .pin:
             break
         }
     }

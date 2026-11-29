@@ -10,7 +10,7 @@ enum Layout {
     static let settingsMin = CGSize(width: 720, height: 480)
     static let settingsDefault = CGSize(width: 980, height: 640)
     /// One rule's checkbox column in Settings' Apps table.
-    static let ruleColumnWidth: CGFloat = 56
+    static let ruleColumnWidth: CGFloat = 48
     /// The Apps table's Smallest Size column, and the note in its popover.
     static let sizeColumnWidth: CGFloat = 88
     static let sizePopoverTextWidth: CGFloat = 240

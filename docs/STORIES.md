@@ -1198,6 +1198,37 @@ UX:
 Status: done
 Verified: unit tests (`ArrangeTests`, 349 in all); self-test, 308 checks; settings in light and dark, grid checks. Not yet tried by hand on real windows.
 
+### S-102 Pin a window to its Space and its place
+As the user, I pin a chat or terminal window down one side of the display, so Send to Space, Tidy Windows and Arrange Windows leave it alone and lay out the other windows beside it.
+Screens: actions-window, help-builtin, hud-window
+Depends: S-099, S-096, spec v25
+Acceptance:
+- [unit] `window.pin` has `pin`: `space`, `position` or `both` (default); built-in names `window-pin`, `window-pin-space`, `window-pin-position`, `window-pin-both`; any other value is `bad-window-value`.
+- [unit] The edge strip: a pinned window covering a whole side of the area left, to within one step, takes a strip rounded out to a step; strips are taken one at a time in the order windows were pinned; a strip that would leave less than a step floats.
+- [self] A window pinned in place doesn't move for Place Window or Swap Window, with "This window is pinned in place. Pin Window again to unpin it."; one pinned to its Space isn't sent, with "This window is pinned to its Space…".
+- [self] Tidy Windows and Arrange Windows leave the pinned window where it is and lay out the others in the area its strip leaves; Undo Layout leaves a window pinned since where it is.
+- [self] The toggle: a window with every part named loses them, otherwise it gains them; with no focused window there's nothing to pin.
+UX:
+- Pins are kept in memory and last until the window closes or the app quits. Minimize still works on a pinned window.
+- Glossary: "Pin Window", "Pinned window", "Edge strip".
+Status: done
+Verified: unit tests (`PinTests`, 360 in all; the 188 spec-v25 fixtures); self-test, 325 checks; actions-window-pin-place and hud-window in light and dark. Not yet tried by hand on real windows.
+
+### S-103 See the focused window and pinned ones with borders and dimming
+As the user, I see which window has focus by a ring in the accent color and a faint dimming of everything behind it, and which windows are pinned by a ring in their own color.
+Screens: settings
+Depends: S-102, spec v25
+Acceptance:
+- [unit] `windows.border` (`width`, `radius`, `focused`, `pinned`) and `windows.dim` read and write, defaults left out; a bad color is `bad-color`, a dim outside 0 to 1 is `bad-dim`, a negative width or radius is `negative-window-distance`; an app's `"border": false` is written only when false.
+- [self] Show Borders saves a width of 4; a color from the picker is saved as hex, with opacity when it isn't solid; Dim Behind the Focused Window saves 0.1; an app's Border unchecked saves `"border": false`; each undoes.
+- [snap] Settings › Windows has a Borders and Dimming section: Show Borders, Border Width, Corner Radius, Focused Window and Pinned Window colors, Use Accent Color, Dim Behind the Focused Window and a Dimming slider. The Apps table has a Border column.
+- [hand] Each ring sits directly below its window and hides while the window moves; the dimming sits below the focused window's ring; nothing shows while both are off.
+UX:
+- Both are off by default. Rings are this app's own windows kept directly below each window, so windows in front cover them. They follow windows through the window server's list, checked ten times a second only while borders or dimming are on.
+- Glossary: "Border", "Dimming".
+Status: in progress
+Verified: unit tests and self-test as for S-102; windows-borders and windows-bottom in light and dark, grid checks. The [hand] check is still to do: the overlay draws on the real screen, which the self-test and snapshots don't reach.
+
 ## M12 Held menus
 
 Hold a leader's modifiers to work its menu, as ⌘Tab does, and let go to choose. Then a menu the app fills itself, Recent Windows, gives a ⌘Tab for windows with number keys. The rules are in `spec/CONFIG-SPEC.md`, Held menus and Lists (spec v18), and `SPEC.md`, Held menus and Lists. The research and every decision behind them: `research/held-menus.md`.

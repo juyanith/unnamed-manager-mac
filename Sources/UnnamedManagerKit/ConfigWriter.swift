@@ -50,10 +50,21 @@ public enum ConfigWriter {
                     each.bool("quit", rules.quit)
                     if rules.minWidth != 0 { each.number("minWidth", rules.minWidth) }
                     if rules.minHeight != 0 { each.number("minHeight", rules.minHeight) }
+                    if !rules.border { each.bool("border", false) }
                     apps.object(app, each)
                 }
                 fields.object("apps", apps)
             }
+            let border = config.windows.border
+            if border != standard.border {
+                var each = ActionFieldWriter()
+                if border.width != standard.border.width { each.number("width", border.width) }
+                if border.radius != standard.border.radius { each.number("radius", border.radius) }
+                if let value = border.focused { each.string("focused", value) }
+                if let value = border.pinned { each.string("pinned", value) }
+                fields.object("border", each)
+            }
+            if config.windows.dim != standard.dim { fields.number("dim", config.windows.dim) }
             sections.append("  \"windows\": \(object(fields.fields))")
         }
         sections.append(list("entries", config.entries.map(entry)))

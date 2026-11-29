@@ -67,10 +67,18 @@ public struct Config: Sendable, Equatable {
         public var quitOnCloseDelayMs: Int
         /// Rules for each app's windows, by bundle id (spec v15).
         public var apps: [String: AppRules]
+        /// Rings around the focused window and pinned ones (spec v25). Off
+        /// unless its width is above 0.
+        public var border: Border
+        /// How dark the layer behind the focused window is, from 0, off, to 1 (spec v25).
+        public var dim: Double
 
         public init(gap: Double = 8, minCell: WindowSteps = Self.standardMinCell, displays: [String: Display] = [:],
                     maxColumns: Int? = nil, maxRows: Int? = nil,
-                    minVisible: Double = 20, rowTolerance: Double = 20, tieTolerance: Double = 2, quitOnClose: Bool = false, quitOnCloseDelayMs: Int = 500, apps: [String: AppRules] = [:]) {
+                    minVisible: Double = 20, rowTolerance: Double = 20, tieTolerance: Double = 2, quitOnClose: Bool = false, quitOnCloseDelayMs: Int = 500, apps: [String: AppRules] = [:],
+                    border: Border = Border(), dim: Double = 0) {
+            self.border = border
+            self.dim = dim
             self.gap = gap
             self.minCell = minCell
             self.displays = displays
@@ -96,9 +104,12 @@ public struct Config: Sendable, Equatable {
             /// Tidy Windows give the app's windows (spec v24). 0 sets none.
             public var minWidth: Double
             public var minHeight: Double
+            /// false: the app's windows never get a border (spec v25).
+            public var border: Bool
 
             public init(focus: Bool = true, swap: Bool = true, arrange: Bool = true, quit: Bool = true,
-                        minWidth: Double = 0, minHeight: Double = 0) {
+                        minWidth: Double = 0, minHeight: Double = 0, border: Bool = true) {
+                self.border = border
                 self.focus = focus
                 self.swap = swap
                 self.arrange = arrange
@@ -110,6 +121,46 @@ public struct Config: Sendable, Equatable {
             /// Left out of everything, as a new app in Settings starts.
             public static let leftOutOfAll = Self(focus: false, swap: false, arrange: false, quit: false)
         }
+
+        /// The rings around the focused window and pinned ones (spec v25).
+        public struct Border: Sendable, Equatable {
+            /// Points the ring reaches past the window's edges; 0 turns borders off.
+            public var width: Double
+            /// The corner radius the ring assumes windows have.
+            public var radius: Double
+            /// Hex colors, "#RRGGBB" or "#RRGGBBAA". A focused color left out
+            /// follows the accent color.
+            public var focused: String?
+            public var pinned: String?
+
+            public static let standardPinned = "#FF9500"
+            /// The width Settings turns borders on with.
+            public static let startWidth = 4.0
+
+            public init(width: Double = 0, radius: Double = 16, focused: String? = nil, pinned: String? = nil) {
+                self.width = width
+                self.radius = radius
+                self.focused = focused
+                self.pinned = pinned
+            }
+
+            public var isOn: Bool { width > 0 }
+
+            /// A color's red, green, blue and opacity, each from 0 to 1, or nil
+            /// when it isn't `#` and six or eight hex digits.
+            public static func components(_ hex: String) -> [Double]? {
+                guard hex.wholeMatch(of: /#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})/) != nil else { return nil }
+                let digits = Array(hex.dropFirst())
+                var parts = stride(from: 0, to: digits.count, by: 2).map { Double(Int(String(digits[$0...$0 + 1]), radix: 16)!) / 255 }
+                if parts.count == 3 { parts.append(1) }
+                return parts
+            }
+        }
+
+        /// The range `dim` takes.
+        public static let dimRange = 0.0...1.0
+        /// The amount Settings turns dimming on with.
+        public static let startDim = 0.1
 
         /// One display's own settings (spec v24): steps in place of the
         /// guess, and a smallest cell in place of `minCell`.
@@ -184,6 +235,11 @@ public struct Config: Sendable, Equatable {
         /// A display with nothing of its own leaves `displays`.
         private mutating func store(_ entry: Display, at key: String) {
             displays[key] = entry.steps == nil && entry.minCell == nil ? nil : entry
+        }
+
+        /// Whether an app's windows get a border (spec v25).
+        public func showsBorder(for app: String?) -> Bool {
+            app.flatMap { apps[$0] }?.border ?? true
         }
 
         /// The apps whose rule leaves them out of an action, such as `\.arrange`.
@@ -413,7 +469,7 @@ extension Config.Windows: Decodable {
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: AnyKey.self)
         try c.rejectUnknown(allowed: ["gap", "minCell", "displays", "maxColumns", "maxRows", "minVisible", "rowTolerance", "tieTolerance",
-                                      "quitOnClose", "quitOnCloseDelayMs", "apps"], at: "windows")
+                                      "quitOnClose", "quitOnCloseDelayMs", "apps", "border", "dim"], at: "windows")
         let d = Self()
         gap = try c.value("gap", default: d.gap)
         minCell = try c.value("minCell", default: d.minCell)
@@ -426,13 +482,27 @@ extension Config.Windows: Decodable {
         quitOnClose = try c.value("quitOnClose", default: d.quitOnClose)
         quitOnCloseDelayMs = try c.value("quitOnCloseDelayMs", default: d.quitOnCloseDelayMs)
         apps = try c.value("apps", default: d.apps)
+        border = try c.value("border", default: d.border)
+        dim = try c.value("dim", default: d.dim)
+    }
+}
+
+extension Config.Windows.Border: Decodable {
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: AnyKey.self)
+        try c.rejectUnknown(allowed: ["width", "radius", "focused", "pinned"], at: "windows.border")
+        let d = Self()
+        width = try c.value("width", default: d.width)
+        radius = try c.value("radius", default: d.radius)
+        focused = try c.decodeIfPresent(String.self, forKey: AnyKey("focused"))
+        pinned = try c.decodeIfPresent(String.self, forKey: AnyKey("pinned"))
     }
 }
 
 extension Config.Windows.AppRules: Decodable {
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: AnyKey.self)
-        try c.rejectUnknown(allowed: ["focus", "swap", "arrange", "quit", "minWidth", "minHeight"], at: "windows.apps")
+        try c.rejectUnknown(allowed: ["focus", "swap", "arrange", "quit", "minWidth", "minHeight", "border"], at: "windows.apps")
         let d = Self()
         focus = try c.value("focus", default: d.focus)
         swap = try c.value("swap", default: d.swap)
@@ -440,6 +510,7 @@ extension Config.Windows.AppRules: Decodable {
         quit = try c.value("quit", default: d.quit)
         minWidth = try c.value("minWidth", default: d.minWidth)
         minHeight = try c.value("minHeight", default: d.minHeight)
+        border = try c.value("border", default: d.border)
     }
 }
 

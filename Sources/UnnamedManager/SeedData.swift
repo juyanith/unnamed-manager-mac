@@ -8,7 +8,7 @@ enum SeedData {
     static let fixtureJSON = """
     {
       "version": 1,
-      "windows": { "quitOnClose": true, "displays": { "3840x1080": { "steps": { "across": 48, "down": 12 } } }, "apps": { "com.apple.calculator": { "arrange": false, "quit": false }, "com.apple.finder": { "focus": false, "swap": false }, "com.apple.Safari": { "minWidth": 1000 } } },
+      "windows": { "quitOnClose": true, "displays": { "3840x1080": { "steps": { "across": 48, "down": 12 } } }, "apps": { "com.apple.calculator": { "arrange": false, "quit": false }, "com.apple.finder": { "focus": false, "swap": false }, "com.apple.Safari": { "minWidth": 1000 } }, "border": { "width": 4 }, "dim": 0.1 },
       "entries": [
         { "keys": "Hyper+Space", "title": "Commands" },
         { "keys": "Hyper+Space Space", "title": "Spotlight", "action": "spotlight" },
@@ -32,6 +32,7 @@ enum SeedData {
         { "keys": "Hyper+Space W A", "title": "Arrange Three", "action": "arrange" },
         { "keys": "Hyper+Space W T", "title": "Tidy Windows", "action": "window-tidy" },
         { "keys": "Hyper+Space W U", "title": "Undo Layout", "action": "window-undo" },
+        { "keys": "Hyper+Space W P", "title": "Pin Window", "action": "pin-place" },
         { "keys": "Hyper+Space W Right", "title": "Window to the Right", "action": "focus-right" },
         { "keys": "Hyper+Space W Tab", "title": "Next Window", "action": "focus-next" },
         { "keys": "Hyper+Space W B", "title": "Window Used Before", "action": "focus-recent" },
@@ -73,6 +74,7 @@ enum SeedData {
         "space-1": { "type": "space.switch", "target": 1 },
         "send-3": { "type": "space.send", "target": 3 },
         "follow-2": { "type": "space.follow", "target": 2 },
+        "pin-place": { "type": "window.pin", "pin": "position" },
         "address-bar": { "type": "contextual", "variants": { "browser": { "type": "send", "keys": "Cmd+L" } } },
         "find": {
           "type": "contextual",

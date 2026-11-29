@@ -100,8 +100,20 @@ public enum ConfigSchema {
                                 "quit": ["type": "boolean", "description": "Mac only. false: Quit on close never quits this app. Default true."],
                                 "minWidth": ["type": "number", "minimum": 0, "description": "The smallest width, in points, Arrange Windows and Tidy Windows give this app's windows, rounded up to whole steps. 0 (default) sets none."],
                                 "minHeight": ["type": "number", "minimum": 0, "description": "The smallest height, in points, Arrange Windows and Tidy Windows give this app's windows, rounded up to whole steps. 0 (default) sets none."],
+                                "border": ["type": "boolean", "description": "false: this app's windows never get a border, focused or pinned. Default true."],
                             ]],
                         ],
+                        "border": [
+                            "type": "object", "additionalProperties": false,
+                            "description": "Rings around the focused window and pinned ones, kept directly below each window. Off unless width is above 0.",
+                            "properties": [
+                                "width": ["type": "number", "minimum": 0, "description": "Points the ring reaches past the window's edges. 0 (default) turns borders off; 4 is a good start."],
+                                "radius": ["type": "number", "minimum": 0, "description": "The corner radius the ring assumes windows have. Default 16."],
+                                "focused": color("The focused window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default: the platform's accent color."),
+                                "pinned": color("A pinned window's ring: #RRGGBB, or #RRGGBBAA with opacity. Default #FF9500."),
+                            ],
+                        ],
+                        "dim": ["type": "number", "minimum": 0, "maximum": 1, "description": "How dark the layer behind the focused window is, from 0 (default, off) to 1. 0.1 is a good start."],
                     ],
                 ],
                 "entries": [
@@ -147,6 +159,11 @@ public enum ConfigSchema {
         let count: [String: Any] = ["type": "integer", "minimum": WindowSteps.range.lowerBound, "maximum": WindowSteps.range.upperBound]
         return ["type": "object", "additionalProperties": false, "required": ["across", "down"],
                 "properties": ["across": count, "down": count], "description": description]
+    }
+
+    /// A hex color, with or without opacity (spec v25).
+    private static func color(_ description: String) -> [String: Any] {
+        ["type": "string", "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$", "description": description]
     }
 
     /// An entry's `list` (spec v18), as the spec's schema has it.
