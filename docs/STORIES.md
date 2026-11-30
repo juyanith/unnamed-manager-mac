@@ -1240,7 +1240,8 @@ Acceptance:
 UX:
 - Below stays the default. Above draws over the window's shadow, so a radius a little larger than the window's looks best.
 - Glossary: "Border".
-Status: in progress
+Status: done
+Verified: reading, writing and the rule (unit tests); the Place picker saving and undoing (self-test); windows-borders in light and dark (snapshots); Tried by hand on 2026-11-29: above the window, the ring is one even color all round.
 Verified: unit tests and self-test as for S-102; windows-borders and windows-bottom in light and dark, grid checks. The [hand] check is still to do: the overlay draws on the real screen, which the self-test and snapshots don't reach.
 
 ## M12 Held menus
