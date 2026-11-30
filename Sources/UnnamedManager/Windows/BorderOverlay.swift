@@ -5,7 +5,8 @@ import UnnamedManagerKit
 /// each pinned one, and a faint dark layer behind the focused window. Each
 /// is a window of this app's own, kept directly below the window it goes
 /// with, so a corner radius that doesn't match only thickens the corners,
-/// and windows in front cover the ring too. It follows windows through the
+/// or directly above it (spec v26), over the window's shadow. Either way,
+/// windows in front cover the ring too. It follows windows through the
 /// window server's list, which needs no permission, and does nothing while
 /// borders and dimming are both off.
 final class BorderOverlay {
@@ -69,10 +70,13 @@ final class BorderOverlay {
         let pinnedIDs = pinned()
 
         var below = focused.map { Int($0.id) }
+        // The dimming goes below a ring that's below its window; a ring above
+        // its window leaves the dimming right below the window.
+        let ringsBelow = !border.isAbove
         // The focused window's ring, unless it's pinned: a pinned window keeps its own color.
         if border.isOn, let focused, !pinnedIDs.contains(focused.id), shows(focused, settings: settings) {
             focusRing.color = color(border.focused) ?? .controlAccentColor
-            if show(focusRing, around: focused, border: border, list: list) { below = focusRing.windowNumber }
+            if show(focusRing, around: focused, border: border, list: list), ringsBelow { below = focusRing.windowNumber }
         } else {
             focusRing.orderOut(nil)
         }
@@ -82,7 +86,9 @@ final class BorderOverlay {
         for (index, ring) in pinRings.enumerated() {
             guard index < pins.count else { ring.orderOut(nil); continue }
             ring.color = color(border.pinned) ?? color(Config.Windows.Border.standardPinned)!
-            if show(ring, around: pins[index], border: border, list: list), pins[index].id == focused?.id { below = ring.windowNumber }
+            if show(ring, around: pins[index], border: border, list: list), ringsBelow, pins[index].id == focused?.id {
+                below = ring.windowNumber
+            }
         }
         // The dimming goes right below the focused window and its ring.
         if settings.dim > 0, let below {
@@ -90,7 +96,7 @@ final class BorderOverlay {
             var previous = below
             for dimmer in dimmers {
                 dimmer.amount = settings.dim
-                order(dimmer, below: previous, list: list)
+                order(dimmer, next: previous, above: false, list: list)
                 previous = dimmer.windowNumber
             }
         } else {
@@ -115,7 +121,8 @@ final class BorderOverlay {
         return settings.showsBorder(for: bundleIds[window.pid])
     }
 
-    /// Shows a ring around a window once it keeps still, directly below it.
+    /// Shows a ring around a window once it keeps still, directly below or
+    /// above it, as `place` says.
     /// Returns whether the ring shows.
     private func show(_ ring: RingPanel, around window: Listed, border: Config.Windows.Border, list: [Listed]) -> Bool {
         if let last = lastFrames[window.id], last != window.frame {
@@ -126,17 +133,18 @@ final class BorderOverlay {
         if let moved = movedAt[window.id], Date().timeIntervalSince(moved) < Self.settle { return false }
         movedAt[window.id] = nil
         ring.place(around: Self.appKitFrame(window.frame), width: border.width, radius: border.radius)
-        order(ring, below: Int(window.id), list: list)
+        order(ring, next: Int(window.id), above: border.isAbove, list: list)
         return true
     }
 
-    /// Puts a window of ours directly below window `id`, when it isn't already.
-    private func order(_ panel: NSPanel, below id: Int, list: [Listed]) {
-        if panel.isVisible, let at = list.firstIndex(where: { Int($0.id) == id }),
-           list.indices.contains(at + 1), Int(list[at + 1].id) == panel.windowNumber {
-            return
+    /// Puts a window of ours directly below or above window `id`, when it
+    /// isn't already. The list runs front to back.
+    private func order(_ panel: NSPanel, next id: Int, above: Bool, list: [Listed]) {
+        if panel.isVisible, let at = list.firstIndex(where: { Int($0.id) == id }) {
+            let neighbor = above ? at - 1 : at + 1
+            if list.indices.contains(neighbor), Int(list[neighbor].id) == panel.windowNumber { return }
         }
-        panel.order(.below, relativeTo: id)
+        panel.order(above ? .above : .below, relativeTo: id)
     }
 
     private func color(_ hex: String?) -> NSColor? {

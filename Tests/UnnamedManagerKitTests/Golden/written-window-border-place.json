@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "windows": { "border": { "width": 4, "radius": 18, "place": "above" } },
+  "entries": [
+    { "keys": "Meh+W", "title": "Windows" },
+    { "keys": "Meh+W P", "title": "Pin", "action": "window-pin" }
+  ]
+}

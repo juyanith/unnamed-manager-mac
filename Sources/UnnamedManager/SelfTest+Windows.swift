@@ -215,6 +215,11 @@ extension SelfTest {
         check("S-103 Dim Behind the Focused Window saves 0.1, and undoes",
               file().contains(#""dim": 0.1"#) && { undo.undo(); return !file().contains(#""dim""#) }(), file())
         undo.beginUndoGrouping()
+        editor.edit("Change Border Place", undo: undo) { $0.config.windows.border.place = "above" }
+        undo.endUndoGrouping()
+        check("S-104 Place set to Above the Window saves place above and nothing else of the border, and undoes",
+              file().contains(#""border": { "place": "above" }"#) && { undo.undo(); return !file().contains(#""place""#) }(), file())
+        undo.beginUndoGrouping()
         editor.edit("Change App Rules", undo: undo) { $0.config.windows.apps["com.apple.Safari", default: .init()].border = false }
         undo.endUndoGrouping()
         check("S-103 an app's Border unchecked is saved as border false with its rules, and undoes",

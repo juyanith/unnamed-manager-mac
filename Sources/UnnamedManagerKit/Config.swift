@@ -132,19 +132,26 @@ public struct Config: Sendable, Equatable {
             /// follows the accent color.
             public var focused: String?
             public var pinned: String?
+            /// Where each ring sits, `below` or `above` its window (spec v26).
+            public var place: String
 
+            /// The values `place` takes.
+            public static let places = ["below", "above"]
             public static let standardPinned = "#FF9500"
             /// The width Settings turns borders on with.
             public static let startWidth = 4.0
 
-            public init(width: Double = 0, radius: Double = 16, focused: String? = nil, pinned: String? = nil) {
+            public init(width: Double = 0, radius: Double = 16, focused: String? = nil, pinned: String? = nil, place: String = "below") {
                 self.width = width
                 self.radius = radius
                 self.focused = focused
                 self.pinned = pinned
+                self.place = place
             }
 
             public var isOn: Bool { width > 0 }
+            /// Rings sit directly above their windows, over the window's shadow.
+            public var isAbove: Bool { place == "above" }
 
             /// A color's red, green, blue and opacity, each from 0 to 1, or nil
             /// when it isn't `#` and six or eight hex digits.
@@ -490,12 +497,13 @@ extension Config.Windows: Decodable {
 extension Config.Windows.Border: Decodable {
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: AnyKey.self)
-        try c.rejectUnknown(allowed: ["width", "radius", "focused", "pinned"], at: "windows.border")
+        try c.rejectUnknown(allowed: ["width", "radius", "focused", "pinned", "place"], at: "windows.border")
         let d = Self()
         width = try c.value("width", default: d.width)
         radius = try c.value("radius", default: d.radius)
         focused = try c.decodeIfPresent(String.self, forKey: AnyKey("focused"))
         pinned = try c.decodeIfPresent(String.self, forKey: AnyKey("pinned"))
+        place = try c.value("place", default: d.place)
     }
 }
 

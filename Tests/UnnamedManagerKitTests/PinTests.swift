@@ -102,4 +102,21 @@ struct PinTests {
         #expect(rule(##"{ "border": { "color": "#FF9500" } }"##) == .unknownField)
         #expect(rule(#"{ "border": { "width": 4 }, "dim": 1 }"#) == nil)
     }
+
+    @Test("A border's place reads and writes, below is left out, and another value is bad-border-value (S-104, spec v26)")
+    func place() throws {
+        let windows = #""windows": { "border": { "width": 4, "place": "above" } }"#
+        let text = [#"{ "version": 1, "#, windows, #", "entries": [{ "keys": "Meh+A", "title": "A", "action": "window-pin" }] }"#].joined()
+        let document = try ConfigDocument(data: Data(text.utf8))
+        #expect(document.config.windows.border.isAbove)
+        #expect(String(decoding: document.data(), as: UTF8.self).contains(windows))
+        #expect(!Config.Windows.Border().isAbove && Config.Windows.Border().place == "below")
+        func rule(_ border: String) -> ConfigRule? {
+            let text = #"{ "version": 1, "windows": { "border": "# + border + #" }, "entries": [{ "keys": "Meh+A", "title": "A", "action": "window-pin" }] }"#
+            if case let .failure(failure) = load(text) { return failure.issues.first?.rule }
+            return nil
+        }
+        #expect(rule(#"{ "place": "under" }"#) == .badBorderValue)
+        #expect(rule(#"{ "place": "below" }"#) == nil)
+    }
 }
