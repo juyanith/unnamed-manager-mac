@@ -2,8 +2,8 @@
 #   brew tap juyanith/unnamed-manager https://github.com/juyanith/unnamed-manager-mac
 #   brew install --cask unnamed-manager
 cask "unnamed-manager" do
-  version "0.8.1"
-  sha256 "3a65ec0ff4b7aa69388e10abdb4a14cca172b0afbe164c00dfa2b988bb320893"
+  version "0.8.2"
+  sha256 "988e1da294ec95a99d8e12c595205bfb97ec121b55a166d1770699dcc45c34cf"
 
   url "https://github.com/juyanith/unnamed-manager-mac/releases/download/v#{version}/UnnamedManager-#{version}.zip"
   name "Unnamed Manager"
